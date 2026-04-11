@@ -1,7 +1,15 @@
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
+import { isAllowed } from './allowed'
 
 const app = new Hono()
+
+interface ProxyRequest {
+  url: string
+  method?: string
+  headers?: Record<string, string>
+  body?: string
+}
 
 app.use(
   '*',
@@ -13,5 +21,41 @@ app.use(
 )
 
 app.get('/', (c) => c.json({ ok: true, service: 'keypulse-worker' }))
+
+app.post('/proxy', async (c) => {
+  let payload: ProxyRequest
+
+  try {
+    payload = await c.req.json<ProxyRequest>()
+  } catch {
+    return c.json({ error: 'Invalid JSON body' }, 400)
+  }
+
+  const { url, method = 'GET', headers = {}, body } = payload
+
+  if (!url || typeof url !== 'string') {
+    return c.json({ error: 'Missing url field' }, 400)
+  }
+
+  if (!isAllowed(url)) {
+    return c.json({ error: 'URL not in allowlist' }, 403)
+  }
+
+  const upstream = await fetch(url, {
+    method,
+    headers,
+    body: body ?? undefined,
+  })
+
+  const responseBody = await upstream.text()
+
+  return new Response(responseBody, {
+    status: upstream.status,
+    headers: {
+      'Content-Type': upstream.headers.get('Content-Type') ?? 'application/json',
+      'X-Upstream-Status': String(upstream.status),
+    },
+  })
+})
 
 export default app
