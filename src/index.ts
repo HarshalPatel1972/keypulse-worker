@@ -46,6 +46,10 @@ app.post('/proxy', async (c) => {
     return c.json({ error: 'URL not in allowlist' }, 403)
   }
 
+  if (method !== 'GET') {
+    return c.json({ error: 'Only GET method is supported' }, 405)
+  }
+
   const upstream = await fetch(url, {
     method,
     headers,
