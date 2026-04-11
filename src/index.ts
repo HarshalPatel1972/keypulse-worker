@@ -50,9 +50,17 @@ app.post('/proxy', async (c) => {
     return c.json({ error: 'Only GET method is supported' }, 405)
   }
 
+  const SAFE_HEADERS = ['authorization', 'x-api-key', 'xi-api-key', 'content-type']
+  const safeHeaders: Record<string, string> = {}
+  for (const [k, v] of Object.entries(headers)) {
+    if (SAFE_HEADERS.includes(k.toLowerCase())) {
+      safeHeaders[k] = v
+    }
+  }
+
   const upstream = await fetch(url, {
     method,
-    headers,
+    headers: safeHeaders,
     body: body ?? undefined,
   })
 
