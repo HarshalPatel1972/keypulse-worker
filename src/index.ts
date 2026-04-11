@@ -23,6 +23,11 @@ app.use(
 app.get('/', (c) => c.json({ ok: true, service: 'keypulse-worker' }))
 
 app.post('/proxy', async (c) => {
+  const raw = await c.req.raw.clone().text()
+  if (raw.length > 1024) {
+    return c.json({ error: 'Request too large' }, 413)
+  }
+
   let payload: ProxyRequest
 
   try {
