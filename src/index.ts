@@ -58,4 +58,9 @@ app.post('/proxy', async (c) => {
   })
 })
 
+app.onError((err, c) => {
+  console.error('Worker error:', err.message)
+  return c.json({ error: 'Internal error' }, 500)
+})
+
 export default app
