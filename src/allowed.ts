@@ -9,5 +9,11 @@ export const ALLOWED_ORIGINS = [
 export type AllowedOrigin = (typeof ALLOWED_ORIGINS)[number]
 
 export function isAllowed(url: string): boolean {
-  return ALLOWED_ORIGINS.some((origin) => url.startsWith(origin))
+  try {
+    const parsed = new URL(url)
+    const normalizedUrl = `${parsed.protocol}//${parsed.hostname}`
+    return ALLOWED_ORIGINS.some((origin) => normalizedUrl === origin)
+  } catch {
+    return false
+  }
 }
