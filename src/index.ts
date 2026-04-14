@@ -69,8 +69,12 @@ app.post('/proxy', async (c) => {
   return new Response(responseBody, {
     status: upstream.status,
     headers: {
-      'Content-Type': upstream.headers.get('Content-Type') ?? 'application/json',
+      'Content-Type': upstream.headers.get('Content-Type') || 'application/json',
       'X-Upstream-Status': String(upstream.status),
+      'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+      'Pragma': 'no-cache',
+      'Expires': '0',
+      'X-Content-Type-Options': 'nosniff',
     },
   })
 })
